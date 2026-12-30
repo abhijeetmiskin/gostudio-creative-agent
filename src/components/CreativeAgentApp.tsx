@@ -261,7 +261,12 @@ export default function CreativeAgentApp() {
 
     updateThread(threadId, (t) => ({
       ...t,
-      title: t.turns.length === 0 ? text.slice(0, 42) : t.title,
+      title:
+        t.turns.length === 0
+          ? text.length > 44
+            ? `${text.slice(0, 44).replace(/\s+\S*$/, "")}…`
+            : text
+          : t.title,
       updatedAt: new Date().toISOString(),
       turns: [...t.turns, userTurn, assistantTurn],
     }));
@@ -433,7 +438,7 @@ export default function CreativeAgentApp() {
               ? "Checking FAL_KEY..."
               : falConfigured
               ? "fal Agent SDK connected"
-              : "FAL_KEY missing (.env.local)"}
+              : "FAL_KEY not configured"}
           </div>
         </div>
       </aside>
@@ -470,8 +475,7 @@ export default function CreativeAgentApp() {
               <div>
                 <p className="font-semibold text-amber-100">Add FAL_KEY to enable live image &amp; video generation</p>
                 <p className="mt-0.5 text-amber-200/80">
-                  Copy <code className="rounded bg-black/30 px-1">.env.example</code> to{" "}
-                  <code className="rounded bg-black/30 px-1">.env.local</code>, paste a key from{" "}
+                  Create a key at{" "}
                   <a
                     href="https://fal.ai/dashboard/keys"
                     target="_blank"
@@ -480,8 +484,10 @@ export default function CreativeAgentApp() {
                   >
                     fal.ai/dashboard/keys
                   </a>{" "}
-                  (with the <strong>AGENT</strong> permission preset + small credit), and restart{" "}
-                  <code className="rounded bg-black/30 px-1">npm run dev</code>.
+                  (<strong>AGENT</strong> permission preset + small credit), then add{" "}
+                  <code className="rounded bg-black/30 px-1">FAL_KEY</code> in{" "}
+                  <strong>Vercel Environment Variables</strong> (or{" "}
+                  <code className="rounded bg-black/30 px-1">.env.local</code> locally) and redeploy/restart.
                 </p>
               </div>
             </div>
@@ -508,7 +514,13 @@ export default function CreativeAgentApp() {
                     <button
                       key={starter.title}
                       type="button"
-                      onClick={() => handleSend(starter.prompt)}
+                      onClick={() => {
+                        if (falConfigured === false) {
+                          setPrompt(starter.prompt);
+                        } else {
+                          handleSend(starter.prompt);
+                        }
+                      }}
                       className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 transition hover:border-violet-500/50 hover:bg-zinc-900"
                     >
                       <div className="text-xs font-semibold text-violet-300">{starter.title}</div>

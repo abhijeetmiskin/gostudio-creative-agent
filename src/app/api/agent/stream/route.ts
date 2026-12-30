@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     return new Response(
       JSON.stringify({
         error:
-          "FAL_KEY is missing on the server. Copy .env.example to .env.local, add a fal API key with the AGENT permission preset, and restart the dev server.",
+          "FAL_KEY is not configured on the server. Add a fal API key (AGENT permission preset) in Vercel Environment Variables (or .env.local for local dev) and redeploy/restart.",
       }),
       { status: 503, headers: { "Content-Type": "application/json" } }
     );
